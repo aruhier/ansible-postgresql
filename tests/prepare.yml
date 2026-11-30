@@ -10,11 +10,11 @@
   become: yes
   vars_files:
     - ./vars.yml
-    - ./vars.{{ ansible_distribution }}.{{ ansible_distribution_major_version }}.yml
+    - ./vars.{{ ansible_facts.distribution }}.{{ ansible_facts.distribution_major_version }}.yml
   tasks:
     - name: Pick the right sudoers group (wheel or sudo) depending on the distro
       set_fact:
-        sudoers_group: "{{ 'sudo' if (ansible_distribution == 'Ubuntu' or ansible_distribution == 'Debian') else 'wheel' }}"
+        sudoers_group: "{{ 'sudo' if (ansible_facts.distribution == 'Ubuntu' or ansible_facts.distribution == 'Debian') else 'wheel' }}"
     - name: Set up non root ansible user
       user:
         name: ansible
@@ -39,7 +39,7 @@
         update_cache: true
         name:
           - acl
-      when: (ansible_distribution == 'Ubuntu' and ansible_distribution_major_version | int < 18 )
+      when: (ansible_facts.distribution == 'Ubuntu' and ansible_facts.distribution_major_version | int < 18 )
 
     - name: Install prerequisite packages for molecule testing for Debian/Ubuntu >= 18
       apt:
@@ -47,7 +47,7 @@
         name:
           - gpg-agent
           - acl
-      when: (ansible_distribution == 'Ubuntu' and ansible_distribution_major_version | int >= 18) or ansible_distribution == 'Debian'
+      when: (ansible_facts.distribution == 'Ubuntu' and ansible_facts.distribution_major_version | int >= 18) or ansible_facts.distribution == 'Debian'
 
     #---------------------
     # RHEL based distros
@@ -71,5 +71,5 @@
       until: "'running' in systemctl_status.stdout"
       retries: 30
       delay: 5
-      when: (ansible_distribution == 'Fedora')
+      when: (ansible_facts.distribution == 'Fedora')
       changed_when: false
